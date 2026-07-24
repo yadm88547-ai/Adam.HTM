@@ -1,0 +1,73 @@
+<?php session_start(); if(!isset($_SESSION['user'])) header("Location: index.php"); ?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شاشة المبيعات</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}
+.header{background:#1e40af;color:white;padding:15px 25px;display:flex;justify-content:space-between;align-items:center}
+.header a{color:white;text-decoration:none;margin:0 10px}
+.container{display:flex;gap:15px;padding:15px;height:calc(100vh - 70px)}
+.products{flex:3;background:white;border-radius:12px;padding:20px;overflow-y:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.product{background:#f1f5f9;padding:20px;text-align:center;border-radius:10px;cursor:pointer;border:2px solid #e2e8f0}
+.product:hover{background:#1e40af;color:white;border-color:#1e40af}
+.product .price{color:#16a34a;font-size:18px;font-weight:bold}
+.bill{flex:2;background:white;border-radius:12px;padding:20px;display:flex;flex-direction:column}
+.bill-items{flex:1;overflow-y:auto;border:1px solid #ddd;padding:10px;margin:10px 0;border-radius:8px}
+.item{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee}
+.total{background:#16a34a;color:white;padding:15px;text-align:center;font-size:22px;border-radius:8px;font-weight:bold}
+.btn{padding:14px;width:100%;border:none;border-radius:8px;font-size:16px;margin-top:10px;cursor:pointer;font-weight:bold}
+.pay{background:#16a34a;color:white}.clear{background:#dc2626;color:white}
+</style>
+</head>
+<body>
+<div class="header">
+<span>مرحباً <?= $_SESSION['user'] ?></span>
+<div>
+<a href="control.php">لوحة التحكم</a>
+<a href="logout.php">خروج</a>
+</div>
+</div>
+
+<div class="container">
+<div class="products">
+<h3>المنتجات</h3>
+<div class="grid">
+<div class="product" onclick="add('شاي',5)"><div>شاي</div><div class="price">5 ج</div></div>
+<div class="product" onclick="add('قهوة',10)"><div>قهوة</div><div class="price">10 ج</div></div>
+<div class="product" onclick="add('عصير',15)"><div>عصير</div><div class="price">15 ج</div></div>
+<div class="product" onclick="add('سندوتش',20)"><div>سندوتش</div><div class="price">20 ج</div></div>
+<div class="product" onclick="add('مياه',3)"><div>مياه</div><div class="price">3 ج</div></div>
+<div class="product" onclick="add('بسكويت',7)"><div>بسكويت</div><div class="price">7 ج</div></div>
+</div>
+</div>
+
+<div class="bill">
+<h3>الفاتورة الحالية</h3>
+<div class="bill-items" id="billItems"><p style="text-align:center;color:#999">فارغة</p></div>
+<div class="total" id="total">الإجمالي: 0 ج</div>
+<button class="btn pay" onclick="pay()">إتمام الدفع</button>
+<button class="btn clear" onclick="clearBill()">مسح الفاتورة</button>
+</div>
+</div>
+
+<script>
+let cart=[],total=0;
+function add(name,price){
+    cart.push({name,price});
+    total+=price;
+    update();
+}
+function update(){
+    let d=document.getElementById('billItems');
+    d.innerHTML='';
+    cart.forEach(i=>d.innerHTML+=`<div class="item"><span>${i.name}</span><span>${i.price} ج</span></div>`);
+    document.getElementById('total').innerText='الإجمالي: '+total+' ج';
+}
+function clearBill(){cart=[];total=0;update()}
+function pay(){if(total>0){alert('تم الدفع: '+total+' ج');clearBill()}else alert('الفاتورة فارغة')}
+</script>
+</body>
+</html>
